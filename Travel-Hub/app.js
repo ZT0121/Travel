@@ -651,26 +651,26 @@ function itinerary() {
             .map((r) => {
               if (r.leg) return flightRow(r);
               const x = r.data;
+              const address = [x.place, x.address].filter(Boolean).join(" · ");
+              const link = mapLink(x);
               return (
-                "<tr><td>" +
+                '<tr class="stop-row"><td>' +
                 esc([x.time, x.endTime].filter(Boolean).join("–")) +
                 "</td><td><b>" +
                 esc(x.name) +
                 "</b> " +
                 (x.status === "候選" ? "候選" : "") +
-                "<br>" +
-                esc([x.place, x.address].filter(Boolean).join(" · ")) +
-                " " +
-                mapLink(x) +
+                (address || link
+                  ? '<div class="stop-address">' + esc(address) + " " + link + "</div>"
+                  : "") +
                 "</td><td>" +
                 esc(x.transport) +
                 "</td><td>" +
                 esc(x.notes) +
-                "<div>" +
                 (editingDate === date
-                  ? btn("移動", "move", r.id) + controls(r)
+                  ? "<div>" + btn("移動", "move", r.id) + controls(r) + "</div>"
                   : "") +
-                "</div></td></tr>"
+                "</td></tr>"
               );
             })
             .join("") || '<tr><td colspan="4">尚無行程</td></tr>') +

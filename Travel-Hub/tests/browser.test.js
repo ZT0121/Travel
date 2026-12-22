@@ -207,6 +207,8 @@ test("two mobile profiles: isolated trips, move/undo, fixed totals, offline queu
         ws.onClose(() => sockets.delete(subscription));
       });
       const page = await ctx.newPage();
+      // Keep the January 2027 fixture in its initial preparation stage.
+      await page.clock.install({ time: new Date("2026-12-01T00:00:00Z") });
       page.setDefaultTimeout(6000);
       await page.goto(origin);
       await expect(page.locator("h1")).toHaveText("Seoul 2027");
@@ -348,7 +350,22 @@ test("two mobile profiles: isolated trips, move/undo, fixed totals, offline queu
       await fill(a, "name", name);
       await expect(a.locator('dialog [name="date"]')).toHaveValue("2027-01-22");
       await fill(a, "address", "範例街");
+      if (name === "A景點")
+        await fill(a, "transport", "仁川機場 T2 → AREX 普通列車直達弘大入口站");
       await save(a);
+    }
+    const stop = secondDay.locator("tr").filter({ hasText: "A景點" });
+    const route = stop.locator("td").nth(2);
+    await expect(route).toBeVisible();
+    for (const width of [1024, 768, 390]) {
+      await a.setViewportSize({ width, height: 844 });
+      const ratio = await route.evaluate(
+        (cell) => cell.offsetWidth / cell.parentElement.offsetWidth,
+      );
+      assert.ok(ratio >= (width <= 760 ? 0.9 : 0.22), `${width}px: ${ratio}`);
+      assert.ok(
+        await secondDay.locator(".table").evaluate((el) => el.scrollWidth <= el.clientWidth),
+      );
     }
     await a
       .getByRole("row")

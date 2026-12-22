@@ -231,74 +231,6 @@ summary::-webkit-details-marker {
 .pad {
   padding: 12px;
 }
-/* ===== Mobile: 行程表格改成「備註下一行全寬」 ===== */
-@media (max-width: 640px) {
-  /* 手機：把表格外框拿掉，內容就跟 summary 同寬，不會「展開變窄」 */
-  table.itinTable {
-    table-layout: auto;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-  }
-  table.itinTable thead {
-    display: none;
-  }
-
-  /* tableWrap 在手機不用橫向捲動，避免內縮視覺 */
-  .table {
-    overflow: visible;
-  }
-
-  table.itinTable tbody tr {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr) 44px;
-    grid-auto-rows: auto;
-    gap: 4px 6px;
-    padding: 10px 0; /* 由左右 padding 改成 0：跟外層 .pad 對齊 */
-    border-bottom: 1px solid rgba(102, 95, 89, 0.16);
-  }
-  table.itinTable tbody tr:last-child {
-    border-bottom: none;
-  }
-
-  table.itinTable tbody td {
-    border-bottom: none;
-    padding: 0;
-  }
-  /* 1:時間 2:行程 3:交通 同一行 */
-  table.itinTable tbody td:nth-child(1) {
-    grid-column: 1;
-    padding-right: 4px;
-    white-space: nowrap;
-    font-size: 12px;
-  }
-  table.itinTable tbody td:nth-child(2) {
-    grid-column: 2;
-    min-width: 0;
-  }
-  table.itinTable tbody td:nth-child(3) {
-    grid-column: 3;
-    text-align: right;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-  }
-  /* 4:備註 變成下一行全寬 */
-  table.itinTable tbody td:nth-child(4) {
-    grid-column: 1 / -1;
-    margin-top: 2px;
-    padding-top: 6px;
-    border-top: 1px dashed rgba(102, 95, 89, 0.16);
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.45;
-    word-break: break-word;
-  }
-  /* 空備註就不佔高度 */
-  table.itinTable tbody td:nth-child(4):empty {
-    display: none;
-  }
-}
-
 /* 行前準備：低調連結按鈕 */
 button,
 select,
@@ -470,7 +402,7 @@ pre {
     bottom: calc(120px + var(--safeB));
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .itinTable td[colspan] {
     grid-column: 1/-1;
   }
@@ -721,7 +653,7 @@ table.itinTable tbody tr.itinerary-flight > td {
   margin-inline-start: auto;
   padding: 6px 12px;
 }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   table.itinTable tbody tr.itinerary-flight {
     display: block;
   }
@@ -779,7 +711,7 @@ table.itinTable tbody tr.lodging-row > td {
 .lodging-stop a {
   margin-inline-start: auto;
 }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   table.itinTable tbody tr.lodging-row,
   table.itinTable tbody tr.lodging-row > td {
     display: block;
@@ -974,32 +906,40 @@ nav button.active {
 }
 table.itinTable {
   table-layout: fixed;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .time-col {
-  width: 112px;
+  width: 116px;
 }
 .place-col {
   width: 28%;
 }
 .transport-col {
-  width: 70px;
+  width: 24%;
 }
 .itinTable th {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   background: var(--card);
   padding-block: 12px;
 }
 .itinTable td {
-  padding-block: 14px;
+  font-size: 14px;
+  padding-block: 12px;
   line-height: 1.7;
 }
 .itinTable td:nth-child(2) > b {
-  font-size: 14px;
+  font-size: 16px;
+}
+.itinTable .stop-address {
+  color: var(--muted);
+  font-size: 13px;
 }
 .itinTable td:nth-child(4) {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .itinTable td button {
   padding-inline: 5px;
@@ -1051,15 +991,47 @@ body {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   table.itinTable,
   table.itinTable tbody {
     display: block;
     width: 100%;
     table-layout: auto;
   }
-  table.itinTable colgroup {
+  table.itinTable thead,
+  table.itinTable colgroup,
+  .itinTable .stop-row td:empty {
     display: none;
+  }
+  .itinTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .itinTable tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .itinTable tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .itinTable .stop-row td:first-child {
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .itinTable .stop-row td:nth-child(3)::before {
+    content: "交通";
+    margin-right: 8px;
+    color: var(--brand);
+    font-size: 12px;
+    background: var(--leaf);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .itinTable tbody tr.lodging-row {
+    padding: 0;
   }
   table.itinTable tbody tr.lodging-row > td {
     width: 100%;
