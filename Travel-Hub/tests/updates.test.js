@@ -12,16 +12,21 @@ test("new service worker waits for consent and preserves active edits", async ()
     "utf8",
   );
   const server = createServer((req, res) => {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "max-age=600");
+    if (req.url === "/style.css") {
+      res.setHeader("Content-Type", "text/css");
+      res.end(`:root { --release: ${version}; }`);
+      return;
+    }
     if (req.url === "/sw.js" || req.url === "/updates.js") {
       res.setHeader("Content-Type", "text/javascript");
       res.end(
-        req.url === "/sw.js" ? sw.replace("v1-33", `test-${version}`) : updates,
+        req.url === "/sw.js" ? sw.replace(/v1-\d+/, `test-${version}`) : updates,
       );
     } else {
       res.setHeader("Content-Type", "text/html");
       res.end(
-        `<div id="version">${version}</div><input id="draft"><script type="module">import {watchUpdates} from './updates.js'; watchUpdates(() => !!document.querySelector('#draft').value);</script>`,
+        `<link rel="stylesheet" href="./style.css"><div id="version">${version}</div><input id="draft"><script type="module">import {watchUpdates} from './updates.js'; watchUpdates(() => !!document.querySelector('#draft').value);</script>`,
       );
     }
   });
@@ -48,6 +53,7 @@ test("new service worker waits for consent and preserves active edits", async ()
     await page.locator("#draft").fill("");
     await page.getByRole("button", { name: "更新", exact: true }).click();
     await expect(page.locator("#version")).toHaveText("2");
+    await expect(page.locator("html")).toHaveCSS("--release", "2");
     await expect(page.locator(".app-update")).toBeHidden();
   } finally {
     await browser.close();

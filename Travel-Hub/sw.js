@@ -1,5 +1,5 @@
 const prefix = "travel-hub:" + self.registration.scope + ":";
-const cacheName = prefix + "v1-33";
+const cacheName = prefix + "v1-34";
 const shell = [
   "./",
   "./index.html",
@@ -18,7 +18,12 @@ const shell = [
   "./icon-512.png?v=plane1",
 ];
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(cacheName).then((c) => c.addAll(shell))),
+  // Never seed a new release with the previous release's HTTP cache.
+  e.waitUntil(
+    caches.open(cacheName).then((cache) =>
+      cache.addAll(shell.map((url) => new Request(url, { cache: "reload" }))),
+    ),
+  ),
 );
 self.addEventListener("activate", (e) =>
   e.waitUntil(
