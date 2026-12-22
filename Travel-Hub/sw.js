@@ -1,5 +1,5 @@
 const prefix = "travel-hub:" + self.registration.scope + ":";
-const cacheName = prefix + "v1-32";
+const cacheName = prefix + "v1-33";
 const shell = [
   "./",
   "./index.html",
