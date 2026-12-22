@@ -359,10 +359,10 @@ test("two mobile profiles: isolated trips, move/undo, fixed totals, offline queu
     await expect(route).toBeVisible();
     for (const width of [1024, 768, 390]) {
       await a.setViewportSize({ width, height: 844 });
-      const ratio = await route.evaluate(
-        (cell) => cell.offsetWidth / cell.parentElement.offsetWidth,
-      );
-      assert.ok(ratio >= (width <= 760 ? 0.9 : 0.22), `${width}px: ${ratio}`);
+      // Sync can replace the row while the viewport is resizing.
+      await expect.poll(() =>
+        route.evaluate((cell) => cell.offsetWidth / cell.parentElement.offsetWidth),
+      ).toBeGreaterThanOrEqual(width <= 760 ? 0.9 : 0.22);
       assert.ok(
         await secondDay.locator(".table").evaluate((el) => el.scrollWidth <= el.clientWidth),
       );
